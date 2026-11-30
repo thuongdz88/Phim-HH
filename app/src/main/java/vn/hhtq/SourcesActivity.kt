@@ -4,8 +4,11 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.InputType
+import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,25 +26,48 @@ class SourcesActivity : Activity() {
     private val names = mutableListOf<String>()
     private val urls = mutableListOf<String>()
     private lateinit var adapter: ArrayAdapter<String>
+    private lateinit var boostBtn: Button
     private val prefs by lazy { getSharedPreferences("src", MODE_PRIVATE) }
+
+    private fun big(b: Button) { b.textSize = 22f; b.setPadding(32, 24, 32, 24) }
+
+    private fun boostLevel() = prefs.getInt("boost", 2).coerceIn(0, BOOST_DB.size - 1)
+
+    private fun updateBoost() { boostBtn.text = "Âm lượng thêm: +${BOOST_DB[boostLevel()]} dB (bấm để đổi)" }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 32, 48, 32) }
-        val title = TextView(this).apply { text = "Nguồn của tôi"; textSize = 24f }
-        val hint = TextView(this).apply { text = "Bấm để mở nguồn • Giữ lâu để xóa" }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(64, 40, 64, 40) }
+        val title = TextView(this).apply { text = "Nguồn của tôi"; textSize = 32f }
+        val hint = TextView(this).apply { text = "Phím lên/xuống chọn • OK mở • Giữ OK để xóa"; textSize = 18f }
         val add = Button(this).apply { text = "Thêm nguồn"; setOnClickListener { addDialog() } }
         val sched = Button(this).apply {
             text = "Lịch phim hoạt hình TQ mới"
             setOnClickListener { startActivity(Intent(this@SourcesActivity, MainActivity::class.java)) }
         }
-        adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, mutableListOf<String>())
+        boostBtn = Button(this).apply {
+            setOnClickListener {
+                prefs.edit().putInt("boost", (boostLevel() + 1) % BOOST_DB.size).apply()
+                updateBoost()
+            }
+        }
+        listOf(add, sched, boostBtn).forEach { big(it) }
+        updateBoost()
+        adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf<String>()) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.textSize = 22f
+                v.setPadding(24, 24, 24, 24)
+                return v
+            }
+        }
         val list = ListView(this).apply {
             this.adapter = this@SourcesActivity.adapter
+            selector = ColorDrawable(0x663B82F6)
             setOnItemClickListener { _, _, i, _ -> open(urls[i]) }
             setOnItemLongClickListener { _, _, i, _ -> confirmDelete(i); true }
         }
-        listOf(title, hint, add, sched, list).forEach { root.addView(it) }
+        listOf(title, hint, add, sched, boostBtn, list).forEach { root.addView(it) }
         setContentView(root)
         load()
     }
