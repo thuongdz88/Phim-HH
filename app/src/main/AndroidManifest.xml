@@ -4,14 +4,17 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <application android:label="Hoạt Hình TQ" android:usesCleartextTraffic="true"
+        android:icon="@mipmap/ic_launcher" android:banner="@drawable/banner"
         android:theme="@android:style/Theme.DeviceDefault">
-        <activity android:name=".SourcesActivity" android:exported="true">
+        <activity android:name=".SplashActivity" android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".SourcesActivity" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="false"/>
         <activity android:name=".BrowserActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
